@@ -1,0 +1,70 @@
+[2026-01-22 13:37:56] [INFO] === Fast Trading Application Starting ===
+[2026-01-22 13:37:57] [INFO] Logged in as: SUMAN TIWARI (XS05563)
+[2026-01-22 13:38:04] [INFO] Selected instrument: NSE:NIFTY26JAN25100CE (NSE) [MARGIN]
+[2026-01-22 13:38:04] [INFO] Web server starting on port 8080
+[2026-01-22 13:38:04] [INFO] Application ready. Waiting for commands...
+[2026-01-22 13:50:17] [INFO] Received Ctrl+C, exiting...
+[2026-01-22 13:50:17] [INFO] Cleaning up resources...
+[2026-01-22 13:50:30] [INFO] === Fast Trading Application Starting ===
+[2026-01-22 13:50:30] [INFO] Logged in as: SUMAN TIWARI (XS05563)
+[2026-01-22 13:50:36] [INFO] Selected instrument: NSE:NIFTY26JAN25000CE (NSE) [MARGIN]
+[2026-01-22 13:50:36] [INFO] Web server starting on port 8080
+[2026-01-22 13:50:36] [INFO] Application ready. Waiting for commands...
+[2026-01-22 13:50:59] [INFO] Placing BUY order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:50:59] [ERROR] Order placement failed: RED:Margin Shortfall:INR 19,378.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:50:59] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 19,378.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:50:59] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 19,378.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:12] [INFO] Placing BUY order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:51:12] [ERROR] Order placement failed: RED:Margin Shortfall:INR 19,980.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:12] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 19,980.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:12] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 19,980.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:14] [INFO] Placing BUY order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:51:14] [ERROR] Order placement failed: RED:Margin Shortfall:INR 19,944.49 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:14] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 19,944.49 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:51:14] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 19,944.49 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:46] [INFO] Placing BUY order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:47] [ERROR] Order placement failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:47] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:47] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:48] [INFO] Placing BUY order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:48] [ERROR] Order placement failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:48] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:48] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 20,054.99 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:50] [INFO] Placing BUY order for 2 lots (130 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:50] [ERROR] Order placement failed: RED:Margin Shortfall:INR 40,292.74 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:50] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 40,292.74 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:50] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 40,292.74 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:54] [INFO] Placing BUY order for 2 lots (130 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:54] [ERROR] Order placement failed: RED:Margin Shortfall:INR 40,663.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:54] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 40,663.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:54] [ERROR] Buy order failed: Order failed: RED:Margin Shortfall:INR 40,663.24 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:56] [INFO] Placing SELL order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:56] [ERROR] Order placement failed: RED:Margin Shortfall:INR 2,01,917.41 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:56] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 2,01,917.41 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:56] [ERROR] Sell order failed: Order failed: RED:Margin Shortfall:INR 2,01,917.41 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:59] [INFO] Placing SELL order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:56:59] [ERROR] Order placement failed: RED:Margin Shortfall:INR 2,01,920.01 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:59] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 2,01,920.01 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:56:59] [ERROR] Sell order failed: Order failed: RED:Margin Shortfall:INR 2,01,920.01 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:02] [INFO] Placing SELL order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:57:02] [ERROR] Order placement failed: RED:Margin Shortfall:INR 2,01,922.28 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:02] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 2,01,922.28 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:02] [ERROR] Sell order failed: Order failed: RED:Margin Shortfall:INR 2,01,922.28 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:03] [INFO] Placing SELL order for 1 lots (65 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:57:03] [ERROR] Order placement failed: RED:Margin Shortfall:INR 2,01,926.96 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:03] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 2,01,926.96 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:03] [ERROR] Sell order failed: Order failed: RED:Margin Shortfall:INR 2,01,926.96 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:05] [WARN] No open positions to close
+[2026-01-22 13:57:06] [WARN] No open positions to close
+[2026-01-22 13:57:08] [INFO] Placing SELL order for 5 lots (325 units) of NSE:NIFTY26JAN25000CE
+[2026-01-22 13:57:08] [ERROR] Order placement failed: RED:Margin Shortfall:INR 10,09,797.14 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:08] [ERROR] Order placement exception: Order failed: RED:Margin Shortfall:INR 10,09,797.14 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:08] [ERROR] Sell order failed: Order failed: RED:Margin Shortfall:INR 10,09,797.14 Available:INR -4.13 for C-XS05563 [FYERS_RISK_CUG]
+[2026-01-22 13:57:13] [INFO] Changing instrument...
+[2026-01-22 14:08:00] [INFO] === Fast Trading Application Starting ===
+[2026-01-22 14:08:00] [INFO] Logged in as: SUMAN TIWARI (XS05563)
+[2026-01-22 14:08:00] [INFO] Selected instrument: NSE:NIFTY26JAN25000CE (NSE) [MARGIN]
+[2026-01-22 14:08:00] [INFO] Web server starting on port 8080
+[2026-01-22 14:08:01] [INFO] Application ready. Waiting for commands...
+[2026-01-22 14:10:36] [INFO] Quit command received
+[2026-01-22 14:10:36] [INFO] Cleaning up resources...
