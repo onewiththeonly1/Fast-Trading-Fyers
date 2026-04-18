@@ -1,7 +1,34 @@
 #!/usr/bin/env python3
 """
-Fast Trading Application for Fyers
-Ultra-low latency single-keystroke trading
+Fast Trading Application for Fyers - Main Entry Point
+
+Ultra-low latency trading platform with single-keystroke commands and
+real-time web dashboard. Perfect for options and equity intraday trading.
+
+Features:
+- Single keystroke trading (no Enter required)
+- Real-time position tracking with MTM P&L
+- Web dashboard on localhost:8080
+- Live activity logging
+- Support for up to 35 instruments
+
+Usage:
+    python main.py
+
+Prerequisites:
+- config.json with Fyers API credentials
+- Valid access_token (generate with: python generate_token.py)
+- Internet connection for API access
+
+Architecture:
+- main.py: Application bootstrap and command loop
+- internal/config.py: Configuration management
+- internal/trader.py: Order execution engine
+- internal/position.py: Position tracking and P&L
+- internal/logger.py: Application logging
+- internal/server.py: Web dashboard server
+- internal/terminal.py: Terminal raw mode control
+- web/index.html: Web UI dashboard
 """
 
 import sys
@@ -20,7 +47,7 @@ from internal.trader import Trader
 
 from fyers_apiv3 import fyersModel
 
-# Global state
+# Global state variables
 cfg = None
 fyers = None
 pos_mgr = None
@@ -30,13 +57,25 @@ logger = None
 instrument = None
 terminal = None
 
-# Command state machine
+# Command state machine for handling multi-character commands like "--"
 cmd_state = ""
 cmd_lock = threading.Lock()
 
 
 def main():
-    """Main application entry point"""
+    """
+    Main application entry point.
+    
+    Initializes all components:
+    1. Logger - for application logging
+    2. Configuration - loads config.json and validates
+    3. Fyers API - authenticates and verifies credentials
+    4. Managers - position tracking, web server, trader
+    5. Threads - starts background update loop and web server
+    6. Command loop - begins interactive trading command processing
+    
+    Exits with status code 1 on any initialization error.
+    """
     global cfg, fyers, pos_mgr, trader, server, logger, instrument, terminal
 
     # Initialize logger first
@@ -48,10 +87,10 @@ def main():
         cfg = Config.load("config.json")
     except Exception as e:
         logger.error(f"Failed to load config: {e}")
-        print(f"Failed to load config: {e}")
+        print(f"❌ Failed to load config: {e}")
         sys.exit(1)
 
-    # Initialize Fyers client
+    # Initialize Fyers API client
     fyers = fyersModel.FyersModel(
         client_id=cfg.app_id,
         token=cfg.access_token,
@@ -59,26 +98,30 @@ def main():
         log_path=""
     )
 
-    # Verify credentials
+    # Verify API credentials by fetching profile
     try:
         profile = fyers.get_profile()
         if profile['s'] == 'ok':
-            logger.info(f"Logged in as: {profile['data']['name']} ({profile['data']['fy_id']})")
+            user_name = profile['data']['name']
+            fy_id = profile['data']['fy_id']
+            logger.info(f"Logged in as: {user_name} ({fy_id})")
+            print(f"\n✅ Authenticated as: {user_name} ({fy_id})")
         else:
             raise Exception(f"Login failed: {profile.get('message', 'Unknown error')}")
     except Exception as e:
         logger.error(f"Failed to verify credentials: {e}")
-        print(f"Failed to verify credentials: {e}")
-        print("\nPlease generate a new access token using: python generate_token.py")
+        print(f"\n❌ Authentication failed: {e}")
+        print("\nPlease generate a new access token using:")
+        print("   python generate_token.py")
         sys.exit(1)
 
-    # Initialize managers
+    # Initialize position manager and other components
     pos_mgr = PositionManager()
 
-    # Select instrument
+    # Select trading instrument
     instrument = select_instrument()
 
-    # Initialize trader and server
+    # Initialize trader and web server
     trader = Trader(fyers, pos_mgr, instrument, logger)
     server = WebServer(pos_mgr, instrument, logger)
 
@@ -86,18 +129,149 @@ def main():
     server_thread = threading.Thread(target=server.start, args=("8080",), daemon=True)
     server_thread.start()
 
-    # Start position update loop
+    # Start position update loop (updates market prices every 5 seconds)
     update_thread = threading.Thread(target=update_position_loop, daemon=True)
     update_thread.start()
 
-    # Setup graceful shutdown
+    # Setup graceful shutdown handlers
     setup_graceful_shutdown()
 
     # Give web server time to start
     time.sleep(0.5)
 
-    logger.info("Application ready. Waiting for commands...")
-    print("\n=== Web GUI: http://localhost:8080 ===")
+    logger.info("Application ready. Waiting for trading commands...")
+    print("\n⚡ Web GUI available at: http://localhost:8080")
+    print("   Terminal commands: 1-9 (buy), -1 to -9 (sell), -- (close all), C (change instrument), Q (quit)")
+    print("\n> ", end="", flush=True)
+
+    # Start command loop
+    command_loop()
+
+
+def select_instrument():
+    """
+    Interactive instrument selection with single-keystroke input.
+    
+    Displays numbered list of available instruments from config.json.
+    User selects via:
+    - Keys 1-9: Select instruments 1-9
+    - Keys A-Z: Select instruments 10-35 (A=10, B=11, etc.)
+    - Key Q: Quit application
+    
+    Returns:
+        InstrumentConfig: Selected instrument configuration
+        
+    Exits with status 0 if user presses Q.
+    """
+    global cfg, logger, terminal
+
+    print("\n📊 Available Instruments:")
+    print("=" * 70)
+    for i, inst in enumerate(cfg.instruments):
+        # Map index to key (1-9, then A-Z)
+        if i < 9:
+            key = str(i + 1)
+        else:
+            key = chr(ord('A') + (i - 9))
+
+        product = inst.product if inst.product else "INTRADAY"
+        print(f"  [{key:2}] {inst.symbol:20} | {inst.exchange:3} | {product:10} | Lot: {inst.lot_size}")
+
+    print("=" * 70)
+    print("\nSelect instrument (1-9, A-Z) or Q to quit: ", end="", flush=True)
+
+    # Initialize terminal for raw input
+    terminal = Terminal()
+    terminal.set_raw_mode()
+
+    try:
+        while True:
+            char = terminal.read_char()
+
+            # Handle Quit (Ctrl+C or Q)
+            if char.upper() == 'Q':
+                terminal.restore()
+                print("\nExiting application.")
+                logger.info("User quit from instrument selection")
+                sys.exit(0)
+
+            # Handle 1-9
+            if char.isdigit() and '1' <= char <= '9':
+                idx = int(char) - 1
+                if idx < len(cfg.instruments):
+                    selected = cfg.instruments[idx]
+                    terminal.restore()
+                    print(f"\n✅ Selected: {selected.symbol} ({selected.exchange}) [{selected.product}]")
+                    logger.info(f"Selected instrument: {selected.symbol} ({selected.exchange}) [{selected.product}]")
+                    return selected
+
+            # Handle A-Z
+            if char.upper().isalpha():
+                idx = 9 + (ord(char.upper()) - ord('A'))
+                if idx < len(cfg.instruments):
+                    selected = cfg.instruments[idx]
+                    terminal.restore()
+                    print(f"\n✅ Selected: {selected.symbol} ({selected.exchange}) [{selected.product}]")
+                    logger.info(f"Selected instrument: {selected.symbol} ({selected.exchange}) [{selected.product}]")
+                    return selected
+
+    except KeyboardInterrupt:
+        terminal.restore()
+        print("\nExiting application.")
+        logger.info("User interrupted instrument selection")
+        sys.exit(0)
+
+
+def command_loop():
+    """
+    Main interactive command loop with single-character input.
+    
+    Processes trading commands entered without Enter key. Implements
+    state machine for multi-character commands (e.g., "-9" for sell 9 lots).
+    
+    Commands:
+    - 1-9: Buy 1-9 lots
+    - -1 to -9: Sell 1-9 lots
+    - --: Close all open positions
+    - C: Change trading instrument
+    - Q: Quit application
+    - Ctrl+C: Quit application
+    
+    All commands execute in background threads to keep UI responsive.
+    """
+    global cmd_state, terminal, logger
+
+    # Set terminal to raw mode for single-character input
+    terminal.set_raw_mode()
+
+    try:
+        while True:
+            char = terminal.read_char()
+
+            # Handle Ctrl+C (ASCII 3)
+            if ord(char) == 3:
+                logger.info("Received Ctrl+C, shutting down...")
+                cleanup()
+                sys.exit(0)
+
+            # Handle Quit command (Q)
+            if char.upper() == 'Q':
+                logger.info("Quit command received")
+                cleanup()
+                sys.exit(0)
+
+            # Handle Change Instrument command (C)
+            if char.upper() == 'C':
+                handle_change_instrument()
+                continue
+
+            # Handle numeric input and minus (state machine)
+            if char.isdigit() or char == '-':
+                handle_numeric_input(char)
+
+    except KeyboardInterrupt:
+        cleanup()
+        sys.exit(0)
     print("\nReady. Enter commands:")
     print("> ", end="", flush=True)
 
@@ -199,12 +373,28 @@ def command_loop():
 
 
 def handle_numeric_input(char):
-    """Handle numeric command input with state machine"""
+    """
+    Handle numeric command input with state machine.
+    
+    Implements state machine for multi-character commands:
+    
+    State transitions:
+    - "" (initial): Waiting for first character
+        - If '-': Enter "-" state
+        - If '1'-'9': Place buy order for that many lots
+    - "-" (minus entered): Waiting for second character after minus
+        - If '-': Execute close all positions command
+        - If '1'-'9': Place sell order for that many lots
+        - Otherwise: Return to initial state
+    
+    Args:
+        char: Single character to process
+    """
     global cmd_state, cmd_lock
 
     with cmd_lock:
         if cmd_state == "":
-            # Initial state
+            # Initial state - first character
             if char == '-':
                 print("-", end="", flush=True)
                 cmd_state = "-"
@@ -212,51 +402,72 @@ def handle_numeric_input(char):
                 print(char, end="", flush=True)
                 num = int(char)
                 cmd_state = ""
+                # Execute buy order in background thread
                 threading.Thread(target=place_buy_order, args=(num,), daemon=True).start()
             elif char == '0':
+                # Ignore '0' (not valid)
                 print("0", end="", flush=True)
                 cmd_state = ""
 
         elif cmd_state == "-":
-            # Waiting for next character after minus
+            # Waiting for second character after minus
             if char == '-':
+                # Double minus = close all
                 print("-", end="", flush=True)
                 cmd_state = ""
                 threading.Thread(target=close_all_positions, daemon=True).start()
             elif '1' <= char <= '9':
+                # Single minus + digit = sell
                 print(char, end="", flush=True)
                 num = int(char)
                 cmd_state = ""
+                # Execute sell order in background thread
                 threading.Thread(target=place_sell_order, args=(num,), daemon=True).start()
             elif char == '0':
+                # Ignore invalid state
                 print("0", end="", flush=True)
                 cmd_state = ""
             else:
+                # Invalid second character, reset state
                 cmd_state = ""
 
 
 def handle_change_instrument():
-    """Handle instrument change command"""
+    """
+    Handle instrument change command (C key).
+    
+    Safety checks:
+    - Prevents instrument change if open positions exist
+    - Clears order history and position when switching
+    - Re-enters raw mode after interactive selection
+    
+    Warns user if they try to switch with open positions.
+    """
     global instrument, trader, server, pos_mgr, terminal, logger
 
+    # Safety check - prevent switching with open position
     if pos_mgr.has_open_position():
-        logger.warn("Cannot change instrument with open positions")
-        print("\n⚠️  Cannot change with open positions\n> ", end="", flush=True)
+        logger.warn("Attempted instrument change with open positions - rejected")
+        print("\n⚠️  Cannot change instrument with open positions. Close or sell all lots first.")
+        print("> ", end="", flush=True)
         server.broadcast_update()
         return
 
-    # Restore terminal temporarily
+    # Clear current position and history
+    pos_mgr.reset()
+    logger.info("Instrument change initiated")
     terminal.restore()
 
-    pos_mgr.reset()
-    logger.info("Changing instrument...")
     print("\n")
+    # Let user select new instrument
     instrument = select_instrument()
+    
+    # Update all components with new instrument
     trader.update_instrument(instrument)
     server.update_instrument(instrument)
     server.broadcast_update()
 
-    # Put terminal back in raw mode
+    # Return to raw mode for command input
     terminal.set_raw_mode()
 
     print("\nReady. Enter commands:")
@@ -264,7 +475,16 @@ def handle_change_instrument():
 
 
 def place_buy_order(lots):
-    """Place buy order"""
+    """
+    Execute a BUY order in background thread.
+    
+    Args:
+        lots: Number of lots to buy
+        
+    Note:
+        Catches exceptions to prevent thread from crashing.
+        Updates web server on completion.
+    """
     global trader, server, logger
 
     try:
@@ -277,7 +497,16 @@ def place_buy_order(lots):
 
 
 def place_sell_order(lots):
-    """Place sell order"""
+    """
+    Execute a SELL order in background thread.
+    
+    Args:
+        lots: Number of lots to sell
+        
+    Note:
+        Catches exceptions to prevent thread from crashing.
+        Updates web server on completion.
+    """
     global trader, server, logger
 
     try:
@@ -290,16 +519,24 @@ def place_sell_order(lots):
 
 
 def close_all_positions():
-    """Close all open positions"""
+    """
+    Close all open positions with single sell order.
+    
+    Sells all open lots in one order. Safe if no open position
+    (just logs warning).
+    
+    Note:
+        Executes in background thread.
+    """
     global pos_mgr, trader, server, logger
 
     lots = pos_mgr.get_open_lots()
     if lots <= 0:
-        logger.warn("No open positions to close")
+        logger.warn("Close all command with no open positions")
         server.broadcast_update()
         return
 
-    logger.info(f"CLOSE ALL command: closing {lots} lots")
+    logger.info(f"CLOSE ALL command: selling {lots} open lots")
     try:
         trader.place_order("SELL", lots)
         print(" ", end="", flush=True)
@@ -310,26 +547,43 @@ def close_all_positions():
 
 
 def update_position_loop():
-    """Background thread to update position prices"""
+    """
+    Background thread loop for updating position prices.
+    
+    Runs continuously every 5 seconds. Fetches current market price
+    for the instrument and updates position MTM metrics if position
+    is open. Silently ignores errors.
+    
+    Updates web server after each price fetch.
+    """
     global pos_mgr, trader, server, logger
 
     while True:
         time.sleep(5)
         try:
-            if pos_mgr.get_position()['qty_units'] > 0:
+            # Only fetch price if there's an open position
+            pos_data = pos_mgr.get_position()
+            if pos_data['qty_units'] > 0:
+                # Fetch latest market price
                 price = trader.fetch_current_price()
                 if price > 0:
                     pos_mgr.update_cmp(price)
                     server.broadcast_update()
         except Exception as e:
-            logger.debug(f"Price fetch skipped: {e}")
+            # Silently ignore errors in background thread
+            logger.debug(f"Price fetch cycle skipped: {e}")
 
 
 def setup_graceful_shutdown():
-    """Setup signal handlers for graceful shutdown"""
-
+    """
+    Setup signal handlers for graceful shutdown.
+    
+    Handles SIGINT (Ctrl+C) and SIGTERM signals to properly
+    clean up resources (restore terminal, close logger, etc.)
+    before exiting.
+    """
     def signal_handler(sig, frame):
-        logger.info("Received shutdown signal")
+        logger.info(f"Received shutdown signal ({sig})")
         cleanup()
         sys.exit(0)
 
@@ -338,20 +592,29 @@ def setup_graceful_shutdown():
 
 
 def cleanup():
-    """Cleanup resources"""
+    """
+    Cleanup resources before exit.
+    
+    Responsible for:
+    - Restoring terminal to normal mode
+    - Closing logger file handle
+    - Printing goodbye message
+    
+    Safe to call multiple times.
+    """
     global terminal, logger
 
     logger.info("Cleaning up resources...")
 
-    # Restore terminal
+    # Restore terminal to normal mode
     if terminal:
         terminal.restore()
 
-    # Close logger
+    # Close logger file handle
     if logger:
         logger.close()
 
-    print("\nGoodbye!")
+    print("\n👋 Goodbye!")
 
 
 if __name__ == "__main__":
